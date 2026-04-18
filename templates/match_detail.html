@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Match Details - {{ job.title }} at {{ job.company }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-primary-50 via-white to-secondary-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <a href="/match/{{ resume.id }}" class="text-primary-600 hover:text-primary-700 flex items-center gap-2 mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Back to All Matches
+            </a>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Match Details</h1>
+            <p class="text-gray-600">Detailed analysis of match between resume and job opening</p>
+        </div>
+
+        <!-- Overall Match Score -->
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-16 h-16 rounded-full bg-primary-100 flex items-center justify-center">
+                            <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900">{{ job.title }}</h2>
+                            <p class="text-gray-600">{{ job.company }} • {{ job.seniority }} Level</p>
+                        </div>
+                    </div>
+                    
+                    <div class="prose max-w-none text-gray-700">
+                        <p>{{ job.description }}</p>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="relative inline-block">
+                        <svg class="w-48 h-48 transform -rotate-90">
+                            <circle cx="96" cy="96" r="88" fill="none" stroke="#e5e7eb" stroke-width="12"/>
+                            <circle cx="96" cy="96" r="88" fill="none" 
+                                    stroke="{% if match.overall_score >= 70 %}#10b981{% elif match.overall_score >= 50 %}#f59e0b{% else %}#ef4444{% endif %}" 
+                                    stroke-width="12" 
+                                    stroke-dasharray="{{ match.overall_score * 5.53 }} 553" 
+                                    stroke-linecap="round"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div>
+                                <div class="text-5xl font-bold {% if match.overall_score >= 70 %}text-green-600{% elif match.overall_score >= 50 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                                    {{ match.overall_score }}%
+                                </div>
+                                <div class="text-sm text-gray-600 mt-1">Overall Match</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Scores -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Skills Score -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Skills Match</h3>
+                    <div class="text-2xl font-bold text-blue-600">{{ match.skill_score }}%</div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: {{ match.skill_score }}%"></div>
+                </div>
+                <p class="text-sm text-gray-600 mt-2">Technical skills alignment</p>
+            </div>
+
+            <!-- Experience Score -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Experience</h3>
+                    <div class="text-2xl font-bold text-purple-600">{{ match.experience_score }}%</div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-purple-600 h-3 rounded-full transition-all duration-500" style="width: {{ match.experience_score }}%"></div>
+                </div>
+                <p class="text-sm text-gray-600 mt-2">Years of experience fit</p>
+            </div>
+
+            <!-- Education Score -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Education</h3>
+                    <div class="text-2xl font-bold text-green-600">{{ match.education_score }}%</div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-green-600 h-3 rounded-full transition-all duration-500" style="width: {{ match.education_score }}%"></div>
+                </div>
+                <p class="text-sm text-gray-600 mt-2">Educational background</p>
+            </div>
+
+            <!-- Semantic Score -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Context Fit</h3>
+                    <div class="text-2xl font-bold text-orange-600">{{ match.semantic_score }}%</div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div class="bg-orange-600 h-3 rounded-full transition-all duration-500" style="width: {{ match.semantic_score }}%"></div>
+                </div>
+                <p class="text-sm text-gray-600 mt-2">Contextual alignment</p>
+            </div>
+        </div>
+
+        <!-- Skills Analysis -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Matched Skills -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">Matched Skills</h3>
+                </div>
+                
+                {% if match.matched_skills %}
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in match.matched_skills %}
+                    <span class="px-4 py-2 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+                        {{ skill }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-500 italic">No matched skills identified</p>
+                {% endif %}
+            </div>
+
+            <!-- Missing Skills -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">Missing Skills</h3>
+                </div>
+                
+                {% if match.missing_skills %}
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in match.missing_skills %}
+                    <span class="px-4 py-2 bg-red-100 text-red-800 rounded-full text-sm font-medium">
+                        {{ skill }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-500 italic">All required skills are present!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- AI Analysis -->
+        {% if match.analysis_text %}
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">AI Analysis</h3>
+            </div>
+            <div class="prose max-w-none text-gray-700">
+                <p class="whitespace-pre-line">{{ match.analysis_text }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Job Requirements -->
+        <div class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h3 class="text-xl font-bold text-gray-900 mb-6">Job Requirements</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">Required Skills</h4>
+                    <ul class="space-y-2">
+                        {% for skill in job.requirements_json.required_skills %}
+                        <li class="flex items-start gap-2">
+                            <svg class="w-5 h-5 text-primary-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span class="text-gray-700">{{ skill }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">Preferred Skills</h4>
+                    <ul class="space-y-2">
+                        {% for skill in job.requirements_json.preferred_skills %}
+                        <li class="flex items-start gap-2">
+                            <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span class="text-gray-700">{{ skill }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">Details</h4>
+                    <div class="space-y-3 text-gray-700">
+                        {% if job.requirements_json.min_experience_years is defined %}
+                        <div>
+                            <span class="font-medium">Experience:</span> {{ job.requirements_json.min_experience_years }}+ years
+                        </div>
+                        {% endif %}
+                        {% if job.requirements_json.education_level %}
+                        <div>
+                            <span class="font-medium">Education:</span> {{ job.requirements_json.education_level }}
+                        </div>
+                        {% endif %}
+                        <div>
+                            <span class="font-medium">Seniority:</span> {{ job.seniority }}
+                        </div>
+                        <div>
+                            <span class="font-medium">Company:</span> {{ job.company }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resume Information -->
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h3 class="text-xl font-bold text-gray-900 mb-6">Candidate Resume</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">Resume Details</h4>
+                    <div class="space-y-2 text-gray-700">
+                        <div><span class="font-medium">Filename:</span> {{ resume.filename }}</div>
+                        <div><span class="font-medium">Uploaded:</span> {{ resume.upload_date|format_date }}</div>
+                        {% if resume.analysis_json and resume.analysis_json.ats_score %}
+                        <div><span class="font-medium">ATS Score:</span> <span class="font-bold text-primary-600">{{ resume.analysis_json.ats_score }}%</span></div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3">Actions</h4>
+                    <div class="space-y-3">
+                        <a href="/analysis/{{ resume.id }}" class="block w-full text-center px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors duration-200">
+                            View Full Resume Analysis
+                        </a>
+                        <a href="/dashboard/{{ session_id }}" class="block w-full text-center px-4 py-2 bg-white text-primary-600 border border-primary-600 rounded-md hover:bg-primary-50 transition-colors duration-200">
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

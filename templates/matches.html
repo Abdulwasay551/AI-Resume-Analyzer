@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Job Matches - AI Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8">
+        <a href="/analysis/{{ resume.id }}" class="text-primary-600 hover:text-primary-700 flex items-center mb-4">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back to Analysis
+        </a>
+        <h1 class="text-3xl font-bold text-gray-900">Job Matches</h1>
+        <p class="mt-2 text-gray-600">Showing matches for {{ resume.original_name }}</p>
+    </div>
+    
+    {% if matches %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for match in matches %}
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-200">
+            <!-- Match Score Badge -->
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-1">{{ match.job_title }}</h3>
+                    {% if match.company %}
+                    <p class="text-sm text-gray-600">{{ match.company }}</p>
+                    {% endif %}
+                </div>
+                <div class="flex-shrink-0">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full 
+                        {% if match.overall_score >= 85 %}bg-green-100 text-green-700
+                        {% elif match.overall_score >= 70 %}bg-blue-100 text-blue-700
+                        {% elif match.overall_score >= 60 %}bg-yellow-100 text-yellow-700
+                        {% else %}bg-gray-100 text-gray-700{% endif %}">
+                        <span class="text-lg font-bold">{{ match.overall_score|int }}%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Seniority Badge -->
+            {% if match.seniority %}
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800 mb-4">
+                {{ match.seniority }}
+            </span>
+            {% endif %}
+            
+            <!-- Score Breakdown -->
+            <div class="space-y-2 mb-4">
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Skills</span>
+                        <span class="font-medium text-gray-900">{{ match.skill_score|int }}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                        <div class="bg-primary-600 h-1.5 rounded-full" style="width: {{ match.skill_score }}%"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Experience</span>
+                        <span class="font-medium text-gray-900">{{ match.experience_score|int }}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                        <div class="bg-primary-600 h-1.5 rounded-full" style="width: {{ match.experience_score }}%"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Education</span>
+                        <span class="font-medium text-gray-900">{{ match.education_score|int }}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5">
+                        <div class="bg-primary-600 h-1.5 rounded-full" style="width: {{ match.education_score }}%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Skills Preview -->
+            <div class="mb-4">
+                <p class="text-sm font-medium text-gray-700 mb-2">
+                    <span class="text-green-600">{{ match.matched_skills|length }} matched</span>
+                    {% if match.missing_skills|length > 0 %}
+                    • <span class="text-red-600">{{ match.missing_skills|length }} missing</span>
+                    {% endif %}
+                </p>
+            </div>
+            
+            <!-- View Details Button -->
+            <a href="/match/{{ resume.id }}/{{ match.job_id }}" class="block w-full text-center px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors duration-200">
+                View Details
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 bg-white rounded-lg shadow-md">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No jobs available</h3>
+        <p class="mt-1 text-sm text-gray-500">Check back later for job openings.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

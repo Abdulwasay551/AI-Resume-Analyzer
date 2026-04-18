@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - AI Resume Analyzer{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Uploaded Resumes</h1>
+        <p class="mt-2 text-gray-600">Review and analyze candidate resumes</p>
+    </div>
+    
+    {% if resumes %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        {% for resume in resumes %}
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-200">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center space-x-3">
+                    <svg class="w-10 h-10 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <div>
+                        <h3 class="font-semibold text-gray-900 truncate">{{ resume.original_name }}</h3>
+                        <p class="text-sm text-gray-500">{{ resume.upload_date|format_date }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if resume.overall_score %}
+            <div class="mb-4">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-sm font-medium text-gray-700">Overall Score</span>
+                    <span class="text-sm font-bold 
+                        {% if resume.overall_score >= 80 %}text-green-600
+                        {% elif resume.overall_score >= 60 %}text-yellow-600
+                        {% else %}text-red-600{% endif %}">
+                        {{ resume.overall_score }}/100
+                    </span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="h-2 rounded-full
+                        {% if resume.overall_score >= 80 %}bg-green-500
+                        {% elif resume.overall_score >= 60 %}bg-yellow-500
+                        {% else %}bg-red-500{% endif %}"
+                        style="width: {{ resume.overall_score }}%"></div>
+                </div>
+            </div>
+            {% else %}
+            <div class="mb-4">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                    Analysis Pending
+                </span>
+            </div>
+            {% endif %}
+            
+            <div class="space-y-2">
+                <a href="/analysis/{{ resume.id }}" class="block w-full text-center px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors duration-200">
+                    View Analysis
+                </a>
+                <a href="/match/{{ resume.id }}" class="block w-full text-center px-4 py-2 bg-white text-primary-600 border border-primary-600 rounded-md hover:bg-primary-50 transition-colors duration-200">
+                    Match to Jobs
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="flex justify-center">
+        <a href="/" class="inline-flex items-center px-6 py-3 bg-white text-primary-600 border-2 border-primary-600 rounded-lg hover:bg-primary-50 transition-colors duration-200">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Upload More Resumes
+        </a>
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No resumes uploaded</h3>
+        <p class="mt-1 text-sm text-gray-500">Get started by uploading your first resume.</p>
+        <div class="mt-6">
+            <a href="/" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700">
+                Upload Resume
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
